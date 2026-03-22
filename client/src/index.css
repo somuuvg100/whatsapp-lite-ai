@@ -1,0 +1,44 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --chat-bg: 248 250 252;
+  --chat-panel: 255 255 255;
+  --chat-bubble-mine: 16 185 129;
+  --chat-bubble-other: 241 245 249;
+  --chat-border: 226 232 240;
+  --chat-accent: 16 185 129;
+}
+
+.dark {
+  --chat-bg: 15 23 42;
+  --chat-panel: 30 41 59;
+  --chat-bubble-mine: 5 150 105;
+  --chat-bubble-other: 51 65 85;
+  --chat-border: 51 65 85;
+  --chat-accent: 52 211 153;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-chat-bg text-slate-900 dark:text-slate-100;
+}
+
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(148 163 184 / 0.5) transparent;
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+  width: 6px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  @apply rounded-full bg-slate-400/40;
+}
