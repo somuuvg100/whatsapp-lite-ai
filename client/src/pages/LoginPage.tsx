@@ -67,6 +67,11 @@ export function LoginPage() {
               )}
             />
           </label>
+          <div className="flex justify-end">
+            <Link to="/forgot-password" className="text-xs font-medium text-emerald-600 hover:text-emerald-500 dark:text-emerald-400">
+              Forgot Password?
+            </Link>
+          </div>
         </div>
         <motion.button
           whileTap={{ scale: 0.98 }}

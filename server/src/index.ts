@@ -1,5 +1,6 @@
 import http from "http";
 import mongoose from "mongoose";
+import { MongoMemoryServer } from "mongodb-memory-server";
 import { createApp } from "./app.js";
 import { config, assertProdEnv } from "./config/index.js";
 import { initSocket } from "./sockets/index.js";
@@ -47,13 +48,23 @@ function listenHttp(server: http.Server, preferred: number): Promise<number> {
 
 async function main() {
   try {
+    let uri = config.mongodbUri;
+    let inMemory = false;
+    
+    if (uri.includes("cluster.mongodb.net") && config.nodeEnv !== "production") {
+      console.log("Dummy MONGODB_URI detected. Starting in-memory MongoDB...");
+      const mongoServer = await MongoMemoryServer.create();
+      uri = mongoServer.getUri();
+      inMemory = true;
+    }
+
     mongoose.set("strictQuery", true);
-    await mongoose.connect(config.mongodbUri, {
+    await mongoose.connect(uri, {
       dbName: config.mongodbDbName,
       serverSelectionTimeoutMS: 20_000,
       maxPoolSize: 10,
     });
-    console.log(`MongoDB connected (database: ${config.mongodbDbName})`);
+    console.log(`MongoDB connected (database: ${config.mongodbDbName}) ${inMemory ? '[In-Memory]' : ''}`);
   } catch (e) {
     console.error(
       "MongoDB connection failed. Check MONGODB_URI (user, password URL-encoded, db name in path), Atlas IP whitelist (0.0.0.0/0)."

@@ -73,6 +73,20 @@ export const api = {
     return { token: data.token, user: normalizeUser(data.user) };
   },
 
+  forgotPassword: async (email: string) => {
+    return request<{ message: string; devResetToken?: string }>("/api/auth/forgot-password", {
+      method: "POST",
+      body: JSON.stringify({ email }),
+    });
+  },
+
+  resetPassword: async (token: string, password: string) => {
+    return request<{ message: string }>("/api/auth/reset-password", {
+      method: "POST",
+      body: JSON.stringify({ token, password }),
+    });
+  },
+
   searchUsers: async (q: string) => {
     const data = await request<{ users: Record<string, unknown>[] }>(`/api/users/search?q=${encodeURIComponent(q)}`);
     return { users: data.users.map((u) => normalizeUser(u)) };

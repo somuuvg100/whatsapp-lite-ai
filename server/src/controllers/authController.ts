@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import bcrypt from "bcryptjs";
 import { validationResult } from "express-validator";
 import { User } from "../models/User.js";
@@ -84,4 +85,58 @@ export async function me(req: AuthedRequest, res: Response) {
       lastSeen: user.lastSeen,
     },
   });
+}
+
+export async function forgotPassword(req: Request, res: Response) {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(400).json({ error: "Validation failed", details: errors.array() });
+  }
+
+  const { email } = req.body as { email: string };
+  const user = await User.findOne({ email: email.toLowerCase() });
+  if (!user) {
+    // Return 200 to avoid email enumeration
+    return res.json({ message: "If that email is registered, a reset link has been generated." });
+  }
+
+  const token = crypto.randomBytes(32).toString("hex");
+  const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
+
+  user.resetPasswordToken = hashedToken;
+  user.resetPasswordExpires = new Date(Date.now() + 30 * 60 * 1000); // 30 minutes
+  await user.save();
+
+  // In a real application, send an email here instead of returning the token in the response!
+  return res.json({
+    message: "If that email is registered, a reset link has been generated.",
+    devResetToken: token, // Sent back ONLY for local testing purposes
+  });
+}
+
+export async function resetPassword(req: Request, res: Response) {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(400).json({ error: "Validation failed", details: errors.array() });
+  }
+
+  const { token, password } = req.body as { token: string; password: string };
+  const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
+
+  const user = await User.findOne({
+    resetPasswordToken: hashedToken,
+    resetPasswordExpires: { $gt: new Date() },
+  });
+
+  if (!user) {
+    throw ApiError.unauthorized("Token is invalid or has expired");
+  }
+
+  const hash = await bcrypt.hash(password, SALT_ROUNDS);
+  user.password = hash;
+  user.resetPasswordToken = undefined;
+  user.resetPasswordExpires = undefined;
+  await user.save();
+
+  return res.json({ message: "Password has been successfully reset. You can now log in." });
 }

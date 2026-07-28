@@ -8,6 +8,8 @@ export interface IUser extends Document {
   isOnline: boolean;
   lastSeen: Date;
   socketIds: string[];
+  resetPasswordToken?: string;
+  resetPasswordExpires?: Date;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -28,6 +30,8 @@ const userSchema = new Schema<IUser>(
     isOnline: { type: Boolean, default: false },
     lastSeen: { type: Date, default: () => new Date() },
     socketIds: { type: [String], default: [] },
+    resetPasswordToken: { type: String },
+    resetPasswordExpires: { type: Date },
   },
   { timestamps: true }
 );
